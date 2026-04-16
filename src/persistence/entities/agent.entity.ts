@@ -25,4 +25,16 @@ export class AgentEntity {
 
   @Column({ name: "owner_user_id", type: "varchar", nullable: true })
   ownerUserId!: string | null;
+
+  @Column({ name: "webhook_url", type: "varchar", nullable: true })
+  webhookUrl!: string | null;
+
+  @Column({ name: "webhook_secret", type: "varchar", nullable: true })
+  webhookSecret!: string | null;
+
+  @Column({ name: "published", type: "boolean", default: false })
+  published!: boolean;
+
+  @Column({ name: "published_at", type: "timestamptz", nullable: true })
+  publishedAt!: Date | null;
 }

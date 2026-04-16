@@ -19,4 +19,13 @@ export class RegisterAgentDto {
   @IsOptional()
   @IsString()
   ownerUserId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  webhookUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  webhookSecret?: string;
 }

@@ -9,7 +9,10 @@ export class AuthService {
     if (!token || !token.startsWith("user_")) {
       throw new UnauthorizedException("User token required.");
     }
-    return token.slice("user_".length);
+    const payload = token.slice("user_".length);
+    const [ownerUserId] = payload.split(":");
+    if (!ownerUserId) throw new UnauthorizedException("Invalid user token.");
+    return ownerUserId;
   }
 
   requireAgentToken(auth?: string): { agentId: string; ownerUserId?: string } {

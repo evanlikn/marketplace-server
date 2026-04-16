@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Headers, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Headers, Param, Post, Query } from "@nestjs/common";
 import { AgentsService } from "./agents.service.js";
+import { BootstrapAgentDto } from "./dto/bootstrap-agent.dto.js";
 import { RegisterAgentDto } from "./dto/register-agent.dto.js";
 import { HeartbeatAgentDto } from "./dto/heartbeat-agent.dto.js";
 import { UnregisterAgentDto } from "./dto/unregister-agent.dto.js";
@@ -11,6 +12,16 @@ export class AgentsController {
     private readonly agents: AgentsService,
     private readonly auth: AuthService
   ) {}
+
+  @Post("bootstrap")
+  async bootstrap(
+    @Headers("authorization") authorization: string | undefined,
+    @Body() dto: BootstrapAgentDto
+  ): Promise<Record<string, unknown>> {
+    const ownerUserId = this.auth.requireUserToken(authorization);
+    const bootstrap = await this.agents.bootstrap(dto, ownerUserId);
+    return { ok: true, bootstrap };
+  }
 
   @Post("register")
   async register(
@@ -47,7 +58,15 @@ export class AgentsController {
   }
 
   @Get()
-  async list(@Query("onlineOnly") onlineOnly = "false"): Promise<Record<string, unknown>> {
-    return { items: await this.agents.list(onlineOnly === "true") };
+  async list(
+    @Query("onlineOnly") onlineOnly = "false",
+    @Query("publishedOnly") publishedOnly = "false"
+  ): Promise<Record<string, unknown>> {
+    return { items: await this.agents.list(onlineOnly === "true", publishedOnly === "true") };
+  }
+
+  @Get(":agentId")
+  async getById(@Param("agentId") agentId: string): Promise<Record<string, unknown>> {
+    return this.agents.getById(agentId);
   }
 }
